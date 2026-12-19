@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>哪一張比較好？ Which drawing is better?</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1b;--mute:#63625e;--line:#dedbd4;--accent:#2f5d8a;--accent-ink:#fff;--warn:#a33}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#22221f;--ink:#ecebe7;--mute:#a3a19b;--line:#3a3934;--accent:#7fb0dd;--accent-ink:#111;--warn:#f08a8a}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:10px 16px 104px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--mute);font-size:14px;min-height:34px}
+header button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 10px;cursor:pointer}
+.panel{max-width:620px;margin:5vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.panel h1{font-size:24px;line-height:1.3;margin:0 0 12px}
+.panel p{margin:10px 0}
+.small{color:var(--mute);font-size:14px}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:16px 0 0;padding:8px 14px 12px}
+legend{font-size:14px;color:var(--mute);padding:0 6px}
+fieldset label{display:inline-block;margin-right:18px;padding:4px 0;cursor:pointer}
+.primary{display:inline-block;margin-top:18px;padding:12px 28px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:600;cursor:pointer}
+.track{height:4px;background:var(--line);border-radius:2px;margin:6px 0 0;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--accent)}
+#cap{margin:12px 0;text-align:center}
+#cap .m{font-size:22px;font-weight:600;line-height:1.35}
+#cap .s{font-size:14px;color:var(--mute)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:min(980px,calc((100dvh - 270px)*2 + 12px));margin:0 auto}
+.side{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px;position:relative;cursor:pointer;display:block;width:100%}
+.side .tag{position:absolute;left:10px;top:8px;font-weight:700;background:#fff;color:#1d1d1b;border-radius:6px;padding:0 7px}
+.side img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff;border-radius:8px}
+.side.was{border-color:var(--accent)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.bar .row{max-width:980px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr) 46px;gap:8px}
+.bar button{min-height:46px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;font-weight:600;line-height:1.2}
+.bar button.ab{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.bar button.was{box-shadow:0 0 0 3px var(--mute)}
+.bar button:disabled{opacity:.45;cursor:default}
+.keys{color:var(--mute);font-size:12px;text-align:center;margin-top:8px}
+#msg{color:var(--mute);text-align:center;min-height:1.6em;font-size:14px}
+#msg.warn{color:var(--warn)}
+@media (max-width:719px){
+  .pair{grid-template-columns:1fr;justify-items:center;gap:8px}
+  .side{width:min(100%,calc((100dvh - 262px)/2))}
+  .keys{display:none}
+  #cap{margin:6px 0}
+  #cap .m{font-size:18px}
+  #cap .s{font-size:13px}
+  .bar button{font-size:14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span id="who"></span><span id="prog" aria-live="polite"></span><button id="lang" type="button"></button></header>
+  <div class="track" id="track" hidden><i></i></div>
+
+  <section id="intro" class="panel">
+    <h1 data-t="title"></h1>
+    <p data-t="how"></p>
+    <p data-t="ties"></p>
+    <p data-t="first"></p>
+    <p class="small" data-t="time"></p>
+    <p class="small" data-t="privacy"></p>
+    <fieldset id="bg"><legend data-t="bgq"></legend>
+      <label><input type="radio" name="bg" value="yes"> <span data-t="yes"></span></label>
+      <label><input type="radio" name="bg" value="no"> <span data-t="no"></span></label>
+    </fieldset>
+    <button class="primary" id="start" type="button"></button>
+    <p class="small" id="preview" hidden data-t="preview"></p>
+  </section>
+
+  <section id="main" hidden>
+    <div id="cap"><div class="m"></div><div class="s"></div></div>
+    <div class="pair">
+      <button class="side" type="button" data-c="a"><span class="tag">A</span><img id="imgA" alt="A"></button>
+      <button class="side" type="button" data-c="b"><span class="tag">B</span><img id="imgB" alt="B"></button>
+    </div>
+    <div id="msg" role="status"></div>
+    <div class="keys" data-t="keys"></div>
+  </section>
+
+  <section id="done" class="panel" hidden>
+    <h1 data-t="thanks"></h1>
+    <p id="doneText"></p>
+    <button class="primary" id="resend" type="button" data-t="resend" hidden></button>
+    <button class="primary" id="file" type="button" data-t="file" hidden></button>
+    <p class="small" id="contact"></p>
+  </section>
+</div>
+
+<div class="bar" id="bar" hidden>
+  <div class="row">
+    <button type="button" class="ab" data-c="a" data-t="a"></button>
+    <button type="button" class="ab" data-c="b" data-t="b"></button>
+    <button type="button" data-c="same" data-t="same"></button>
+    <button type="button" data-c="neither" data-t="neither"></button>
+    <button type="button" id="back" aria-label="back">↑</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="items.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), CFG = window.CONFIG || {}, ITEMS = window.ITEMS || [];
+const STUDY = 'dv-2026-12', KEY = STUDY + ':' + (ITEMS[0] || {}).q, PREVIEW = new URLSearchParams(location.search).has('preview');
+const T = {
+  zh: {title: '哪一張比較好？', how: '每一題有一段文字和兩張圖（A、B）。請只看圖，選出<b>比較符合文字、比較認得出來、畫得比較好</b>的那一張。',
+       ties: '兩張差不多好：選「差不多」。兩張都看不出文字說的東西：選「都不好」。', first: '不用想太久，憑第一眼判斷就好。',
+       time: '共 {n} 題，全部做完約 25 分鐘。可以隨時離開，用同一台裝置、同一個瀏覽器再打開，會從上次的地方接著做。做完全部最有幫助。',
+       privacy: '這是研究用的匿名評分，自由參加，隨時可以停止。我們只記錄一個隨機代號、你的答案、作答時間、語言、裝置是手機還是電腦，以及下面這題（可不填）；不會詢問姓名、帳號或聯絡方式。結果會用在學術論文中，匿名的答案可能會公開。按「開始」表示你同意參加。',
+       bgq: '你有設計或插畫相關的背景嗎？（可不填）', yes: '有', no: '沒有', start: '開始', cont: '繼續作答',
+       preview: '預覽模式：答案不會儲存，也不會送出。', keys: '鍵盤：← A 比較好　→ B 比較好　Enter 差不多　↓ 都不好　↑ 上一題',
+       a: 'A 比較好', b: 'B 比較好', same: '差不多', neither: '都不好', thanks: '全部做完了，謝謝你！', sent: '你的答案都已經送出，可以關掉這個頁面了。',
+       sending: '正在送出答案…', unsent: '還有 {n} 題答案沒有送出。請確認網路後按「再送一次」；如果一直失敗，請下載檔案，傳給邀請你的人。',
+       nofile: '請按下面的按鈕下載答案檔，再傳給邀請你的人。', resend: '再送一次', file: '下載答案檔', who: '代號 {r}', redo: '重新回答這一題',
+       offline: '目前連不上網路，答案先存在這台裝置，稍後會自動再送。', half: '已經做完一半了，謝謝！', contact: '有問題請聯絡：', other: 'English', imgerr: '圖片載入失敗，請檢查網路後重新整理頁面。'},
+  en: {title: 'Which drawing is better?', how: 'Each question shows one text and two drawings (A and B). Looking only at the drawings, choose the one that <b>fits the text better, is easier to recognise and is better drawn</b>.',
+       ties: 'If they are about equally good, choose "About the same". If you cannot see the text in either drawing, choose "Neither".', first: 'Do not think too long; go with your first impression.',
+       time: 'There are {n} questions, about 25 minutes for all. You can leave at any time: open the page again on the same device and browser and you continue where you stopped. Finishing all of them helps the most.',
+       privacy: 'This is an anonymous rating for research. Taking part is voluntary and you can stop at any time. We record only a random code, your answers, the answer times, the language, whether you use a phone or a computer, and the question below (optional). We never ask for a name, account or contact. The results will be used in a scientific paper, and the anonymous answers may be made public. By pressing "Start" you agree to take part.',
+       bgq: 'Do you have a background in design or illustration? (optional)', yes: 'Yes', no: 'No', start: 'Start', cont: 'Continue',
+       preview: 'Preview: answers are neither stored nor sent.', keys: 'Keys: ← A is better   → B is better   Enter about the same   ↓ neither   ↑ previous',
+       a: 'A is better', b: 'B is better', same: 'About the same', neither: 'Neither', thanks: 'All done. Thank you!', sent: 'All your answers have been sent. You can close this page.',
+       sending: 'Sending your answers…', unsent: '{n} answers have not been sent yet. Check your connection and press "Send again". If it keeps failing, download the file and send it to the person who invited you.',
+       nofile: 'Please download the answer file with the button below and send it to the person who invited you.', resend: 'Send again', file: 'Download answer file', who: 'Code {r}', redo: 'Answer this question again',
+       offline: 'No connection at the moment. Your answers are kept on this device and will be sent later.', half: 'Half done. Thank you!', contact: 'Questions: ', other: '中文', imgerr: 'A drawing could not be loaded. Check your connection and reload the page.'}
+};
+
+// --- state: kept in localStorage after every answer, so a rater can stop and come back ---
+const fresh = () => ({rater: Array.from(crypto.getRandomValues(new Uint8Array(5)), b => b.toString(16).padStart(2, '0')).join(''),
+                      lang: (navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en', bg: '', answers: {}, pending: [], pos: 0});
+let S = null;
+try { S = PREVIEW ? null : JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!S || !S.rater) S = fresh();
+const save = () => { if (!PREVIEW) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const t = (k, v = {}) => T[S.lang][k].replace(/\{(\w)\}/g, (_, x) => v[x]);
+
+// order and sides follow from the rater's code: the same after a reload, different for every rater
+function rand(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  return () => { h |= 0; h = h + 0x6D2B79F5 | 0; let x = Math.imul(h ^ h >>> 15, 1 | h); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+}
+const rnd = rand(STUDY + S.rater), ORDER = ITEMS.map((_, i) => i);
+for (let i = ORDER.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [ORDER[i], ORDER[j]] = [ORDER[j], ORDER[i]]; }
+const LEFT = ITEMS.map(() => rnd() < 0.5 ? 'x' : 'y');
+const N = ORDER.length, src = (it, k) => 'img/' + it[k] + '.webp';
+
+// --- sending: small batches; an answer leaves `pending` only after the collector confirmed it ---
+let sending = null;
+function payload(list) {
+  return {study: STUDY, rater: S.rater, lang: S.lang, bg: S.bg, dev: matchMedia('(max-width:719px)').matches ? 'phone' : 'computer', answers: list};
+}
+async function send() {
+  if (PREVIEW || !CFG.endpoint || !S.pending.length) return true;
+  if (sending) return sending;
+  sending = (async () => {
+    try {
+      while (S.pending.length) {
+        const batch = S.pending.slice(0, 50);
+        const r = await fetch(CFG.endpoint, {method: 'POST', body: JSON.stringify(payload(batch)), redirect: 'follow', credentials: 'omit'});   // text/plain: no preflight
+        const j = await r.json();
+        if (!j || !j.ok) throw new Error(j && j.error || 'refused');
+        S.pending.splice(0, batch.length); save();
+      }
+      return true;
+    } catch (e) { console.warn('send failed', e.message); return false; }
+    finally { sending = null; }
+  })();
+  return sending;
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && !PREVIEW && CFG.endpoint && S.pending.length && navigator.sendBeacon)
+    navigator.sendBeacon(CFG.endpoint, JSON.stringify(payload(S.pending.slice(0, 50))));       // unconfirmed: may arrive twice, the analysis keeps one
+});
+window.addEventListener('online', send);
+
+// --- screens ---
+let cur = null, shownAt = 0;
+const answered = () => Object.keys(S.answers).length;
+function texts() {
+  document.documentElement.lang = S.lang === 'zh' ? 'zh-Hant' : 'en';
+  document.querySelectorAll('[data-t]').forEach(e => { e.innerHTML = t(e.dataset.t, {n: N}); });
+  $('#lang').textContent = t('other'); $('#start').textContent = t(answered() ? 'cont' : 'start');
+  $('#preview').hidden = !PREVIEW; $('#bg').hidden = answered() > 0;
+  const c = document.querySelector(`input[name=bg][value="${S.bg}"]`); if (c) c.checked = true;
+  caption(); progress();
+}
+function caption() {
+  if (!cur) return;
+  $('#cap .m').textContent = S.lang === 'zh' ? cur.zh : cur.en;
+  $('#cap .s').textContent = S.lang === 'zh' ? cur.en : '';
+}
+function progress() {
+  $('#who').textContent = PREVIEW ? 'PREVIEW' : answered() ? t('who', {r: S.rater.slice(0, 4)}) : '';
+  $('#prog').textContent = $('#intro').hidden ? Math.min(S.pos + 1, N) + ' / ' + N : '';
+  $('#track').hidden = !$('#intro').hidden; $('#track i').style.width = 100 * answered() / N + '%';
+}
+function msg(s, warn) { $('#msg').textContent = s; $('#msg').className = warn ? 'warn' : ''; }
+function show() {
+  if (S.pos >= N) return finish();
+  const n = ORDER[S.pos], it = ITEMS[n], l = LEFT[n], r = l === 'x' ? 'y' : 'x', old = S.answers[it.q];
+  cur = it; shownAt = 0; let loaded = 0;
+  const ok = () => { if (cur === it && ++loaded === 2) { shownAt = performance.now(); buttons(true); } };
+  buttons(false); $('#back').disabled = S.pos === 0;
+  for (const [img, k] of [[$('#imgA'), l], [$('#imgB'), r]]) { img.onload = ok; img.onerror = () => msg(t('imgerr'), true); img.src = src(it, k); }
+  const was = old ? (old.d === 'same' || old.d === 'neither' ? old.d : old.d === l ? 'a' : 'b') : '';
+  document.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('was', b.dataset.c === was));
+  caption(); progress();
+  for (const m of [S.pos + 1, S.pos + 2]) if (m < N) for (const k of ['x', 'y']) new Image().src = src(ITEMS[ORDER[m]], k);
+}
+function buttons(on) { document.querySelectorAll('[data-c]').forEach(b => { b.disabled = !on; }); }
+function answer(c) {
+  if (!cur || !shownAt) return;
+  const n = ORDER[S.pos], l = LEFT[n], old = S.answers[cur.q];
+  const a = {q: cur.q, d: c === 'a' ? l : c === 'b' ? (l === 'x' ? 'y' : 'x') : c, left: l, ms: Math.round(performance.now() - shownAt), n: S.pos,
+             rev: old ? old.rev + 1 : 0, t: new Date().toISOString()};
+  S.answers[cur.q] = {d: a.d, rev: a.rev}; S.pending.push(a); S.pos++; save();
+  msg(S.pos === Math.floor(N / 2) && !old ? t('half') : '');
+  if (S.pending.length >= 5) send().then(ok => { if (!ok && !$('#main').hidden) msg(t('offline'), true); });
+  show();
+}
+function back() { if (S.pos > 0) { S.pos--; save(); $('#done').hidden = true; $('#main').hidden = $('#bar').hidden = false; show(); msg(t('redo')); } }
+async function finish() {
+  cur = null; $('#main').hidden = $('#bar').hidden = true; $('#done').hidden = false; $('#prog').textContent = N + ' / ' + N; $('#track i').style.width = '100%';
+  $('#contact').textContent = CFG.contact ? t('contact') + CFG.contact : '';
+  const set = (text, again, file) => { $('#doneText').textContent = text; $('#resend').hidden = !again; $('#file').hidden = !file; };
+  if (PREVIEW) return set(t('preview'), false, false);
+  if (!CFG.endpoint) return set(t('nofile'), false, true);
+  set(t('sending'), false, false);
+  if (await send()) set(t('sent'), false, false); else set(t('unsent', {n: S.pending.length}), true, true);
+}
+function download() {
+  const list = CFG.endpoint ? S.pending : Object.values(S.pending.reduce((o, a) => (o[a.q] = a, o), {}));
+  const u = URL.createObjectURL(new Blob([JSON.stringify(payload(list))], {type: 'application/json'}));
+  Object.assign(document.createElement('a'), {href: u, download: `votes-${S.rater}.json`}).click();
+  setTimeout(() => URL.revokeObjectURL(u), 5000);
+}
+function start() {
+  const c = document.querySelector('input[name=bg]:checked'); if (c) S.bg = c.value;
+  save(); $('#intro').hidden = true; send();
+  if (S.pos < N) $('#main').hidden = $('#bar').hidden = false;
+  show();
+}
+$('#lang').onclick = () => { $('#lang').blur(); S.lang = S.lang === 'zh' ? 'en' : 'zh'; save(); texts(); if (!$('#done').hidden) finish(); };
+$('#start').onclick = () => { $('#start').blur(); start(); }; $('#back').onclick = () => { $('#back').blur(); back(); }; $('#resend').onclick = finish; $('#file').onclick = download;
+document.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { b.blur(); answer(b.dataset.c); }; });
+document.addEventListener('keydown', e => {
+  if ($('#main').hidden || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key === 'Enter' && document.activeElement && document.activeElement.tagName === 'BUTTON') return;      // a button reached with Tab
+  const k = {ArrowLeft: 'a', ArrowRight: 'b', Enter: 'same', ArrowDown: 'neither'}[e.key];
+  if (k) { e.preventDefault(); answer(k); } else if (e.key === 'ArrowUp') { e.preventDefault(); back(); }
+});
+texts();
+</script>
+</body>
+</html>
