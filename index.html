@@ -135,7 +135,7 @@ const T = {
 
 // --- state: kept in localStorage after every answer, so a rater can stop and come back ---
 const fresh = () => ({rater: Array.from(crypto.getRandomValues(new Uint8Array(5)), b => b.toString(16).padStart(2, '0')).join(''),
-                      lang: (navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en', bg: '', answers: {}, pending: [], pos: 0});
+                      lang: 'zh', bg: '', answers: {}, pending: [], pos: 0});
 let S = null;
 try { S = PREVIEW ? null : JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
 if (!S || !S.rater) S = fresh();
